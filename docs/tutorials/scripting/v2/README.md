@@ -1,101 +1,98 @@
 # 脚本 V2
 
-Normally, when you hear about "Version 2" of your favorite pieces of software - it's cause for great excitement. A whole new.. thing! Everything is different and hopefully gets better! But the first thing to understand about Scripting API v2.0.0 is: it's not _that_ different from Scripting v1.x.0 versions of Minecraft. Don't get us wrong: we're excited about the infrastructural improvements being made in Script API v2.0.0, but we also hope you'll agree it's not _too_ different from before.
+> [!INFO]
+> 本文译自[Microsoft Learn](https://learn.microsoft.com/en-us/minecraft/creator/)，按照 CC BY 4.0 协议进行许可
 
-You see, script versions are [intended to follow semver rules and semantics](./ScriptVersioning.md). Any time there is a change to versions that breaks backwards compatibility, you should increment the major version. That's what Scripting API v2.0.0 represents: a set of fixes to some issues with the API structure that are improvements, but can break existing code that was written targeting v1.0.0 _if_ it is upgraded for v2.0.0. Periodically, we can expect to introduce a newer version of scripting that fixes and improves things, but that also isn't strictly backwards compatible with the current API "contract". For this reason, you should expect major version increments to Minecraft scripting API namespaces; for example, scripting API version 3.0.0 might not be too far off in the future.
+通常来说，当你听说自己喜爱的软件推出「2.0 版本」时，都会感到格外兴奋：全新的体验！一切都会变得不同，而且有望变得更好！
 
-All of your existing scripts and experiences that target v1.0.0 should continue to work as is as long as they are identified in your `manifest.json` as targeting 1.x.0 of Minecraft APIs. These will continue to be supported in Minecraft for many years to come. They will run in an environment that maximizes 1.0.0 semantic compatibility, and no changes should be required in any of your scripts. That said, when version 2.0.0 comes out of beta and into stable, it'll be beneficial to move any new or in-progress projects to take advantage of the more modern Scripting 2.0.0 environment, especially as newer APIs are released that target 2.0.0 only.
+但关于脚本 API v2.0.0，你首先要明白的一点是：**它和 1.X 的脚本接口并没有那么大的区别**。当然，我们对脚本 API v2.0.0 带来的底层架构改进同样感到兴奋，但我们也希望你能认同，它并没有和旧版**完全脱节**。
 
-```admonish warning
-Scripting V2.0.0 APIs are currently in experimental preview and require the "Beta APIs" experiment to use. They may undergo some changes before becoming stabilized and generally available.
-```
+脚本版本的设计**遵循语义化版本（SemVer）规则与规范**。只要某次版本更新会破坏向后兼容性，主版本号就必须提升。这正是脚本 API v2 的意义所在：它修复并优化了一批 API 结构上的问题，但**如果将面向 v1.0.0 编写的现有代码直接升级到 v2.0.0，代码可能会无法运行**。我们会定期推出新版脚本系统，用于修复与改进功能，但这些新版也可能无法严格保持与当前 API「约定」的向后兼容。
 
-On to the major changes with Scripting API 2.0:
+因此，你可以预期脚本 API 会不断出现主版本级的跃升——例如，脚本 API 3.0.0 或许在不久的将来就会到来。
 
-### Earlier Execution and Loading of the Scripting Environment
+只要你在 `manifest.json` 中声明目标为《我的世界》API 1.X，**所有基于 v1.0.0 编写的现有脚本与内容都将继续正常运行**。这些内容在未来多年内都会继续得到官方支持。它们会在最大化兼容 v1.0.0 语义的环境中运行，你不需要对脚本做任何修改。
 
-Scripting 1.0.0 environments, today, are loaded in a world only after Minecraft has loaded a bit of other infrastructure (things like the definitions of entities, and so on.) That said, even in Scripting 1.0.0, the first execution of scripting logic happens typically before even the first chunk has loaded, so the environment is still in a bit of a half-loaded state. It's typical to sometimes wait until later in the cycle - after the first number of ticks, or when a player has joined, or when blocks become available - to do "true" initialization logic for an add-on.
+话虽如此，将新项目或正在开发的项目迁移到更现代化的脚本 2.0.0 环境会更有优势，尤其是在推出仅支持 2.0.0 的新 API 之后。
 
-![World Load Processing](../../img/worldload.png)
+下面介绍脚本 API 2.0 的主要变更。
 
-With scripting v2.0.0, script initialization has moved when script is first executed to be much earlier in the startup and load of a world. Most APIs -- even simple APIs like general world gamemode get property queries, are not ready to be accessed and worked with. This change was made so that script can be used to configure parts of the initialization of the server and world before additional content has been loaded. For example, an upcoming capability - custom components v2 - is now registered from script before block JSON files are loaded, to provide better error messages when errors are found in block JSON files.
+### 脚本环境更早执行与加载
+在脚本 1.X 环境中，只会在游戏加载完一部分底层基础内容（如实体定义等）之后，才会在存档中加载脚本。
 
-To help make the behavior more predictable, we've added more protections to the APIs to prevent being called in an unloaded state (early execution privileges).  There also have been a set of updates to events (a `worldLoad` event and a new `startup` event) so that you can run code later in the cycle when things have fully loaded.
+即便如此，在脚本 1.0.0 中，脚本逻辑的首次执行通常也会在**第一个区块加载之前**就发生，因此环境仍处于半加载状态。开发者通常需要等到流程更靠后的阶段——比如若干刻之后、玩家加入后、或方块可用后——再去执行附加包真正的初始化逻辑。
 
-### Promise Resolution Changes
+![世界加载流程](../../img/worldload.png)
 
-In scripting V2.0.0, promises can now resolve alongside after events and system tasks during end-of-tick flushing of queues of deferred runs or asynchronous functions. In previous versions of scripting, promises were resolved only once at the end of the tick. This change will allow promises to resolve more frequently and more immediately after the action they are waiting on has been completed. Additionally, promises are resolved once in early execution to allow for asynchronous imports to resolve before early execution is finished. 
+在 2.X 中，脚本初始化与首次执行的时机被**大幅提前**，放在了世界启动与加载的更早阶段。绝大多数 API（哪怕是像获取世界游戏模式这类简单的属性查询）在此时都还无法调用。做出这一改动，是为了让脚本能在更多内容加载之前，就参与配置服务器与世界的初始化流程。
 
-#### Scripting V2.0.0 Flushing Order
+为了让行为更可预测，我们为 API 增加了更多保护机制，防止它们在未加载状态下被调用（即早期执行权限控制）。同时我们也对事件进行了一系列更新（新增 `worldLoad` 事件与全新的 `startup` 事件），让你可以在所有内容完全加载后再运行代码。
 
-In scripting V1, the system will continuously flush after events and system tasks at the end of a tick until either the scripting watchdog times out or there is nothing left to flush. For scripting V2, promise resolution is now continuously flushed. Promises will be resolved during the flush by themselves, as well as after every after event type and every system task which was executed during the flush.
+### Promise 决议机制变更
 
-![Script Tick Processing](./media/ScriptingV2.0.0Overview/tickprocessing.png)
+在脚本 2.X 中，Promise 现在可以在每刻末尾刷新延迟执行队列与异步函数时，**与后事件、系统任务同步决议**。而在旧版脚本中，Promise 只会在每刻末尾决议一次。这一改动让 Promise 能更频繁、更及时地在等待操作完成后立即决议。
 
-In general, the new flushing order of V1 and V2 scripting looks like the following:
+此外，早期执行阶段也会决议一次 Promise，以确保异步导入能在早期执行结束前完成。
 
-- Resolve V1 promises once at the end of the tick
-- Flush until no more work needs to be done
-  - Resolve V2 promises
-  - Run system tasks (V1 and V2)
-    - After each task that executes, resolve v2 promises
-  - Run after events (V1 and V2)
-    - After each event type that executes, resolve v2 promises
+#### 脚本 2.X 刷新顺序
+在脚本 1.X 中，系统会在每刻末尾持续刷新后事件与系统任务，直到脚本监控器超时或无剩余任务可刷新。而在脚本 2.X 中，Promise 决议也会被持续刷新。Promise 会在刷新阶段独立决议，也会在每次执行完一类后置事件、每个系统任务后立即决议。
 
-#### Examples
+![脚本刻处理](./media/ScriptingV2.0.0Overview/tickprocessing.png)
 
+总体来说，v1 与 v2 脚本的新刷新顺序如下：
+
+- v1 Promise 在每刻末尾**仅决议一次**
+- 持续刷新直到无任务需要执行
+  - 决议 v2 Promise
+  - 运行系统任务（v1 / v2）
+    - 每个任务执行后，决议 v2 Promise
+  - 运行后置事件（v1 / v2）
+    - 每类事件执行后，决议 v2 Promise
+
+#### 示例
 ```typescript
 new Promise<void>(resolve => {
     resolve();
 }).then(_ => {
-    console.error('Promise resolved');
+    console.error('Promise 已决议');
 });
 ```
 
-In V1, the above example would print the log on the next tick. In V2, this will flush the promise within the same tick, which means it would print the log on the current tick.
+在 v1 中，上面的代码会在下一刻输出日志。在 v2 中，Promise 会在**同一刻内刷新**，意味着它会在当前刻就输出日志。
 
 ```typescript
 await system.waitTicks(1);
-await system.waitTicks(0); // not possible in v1
+await system.waitTicks(0); // v1 中无法实现
 ```
 
-Also new to V2 is the ability to await 0 ticks with the `waitTicks` function. Previously, in V1, it was not possible to wait 0 ticks since promises would not resolve until the next tick. Now that promises are flushed, it is possible to await 0 ticks and execute this tick.
+2.X 还新增了一项能力：可以使用 `waitTicks` 等待 0 刻。在 1.X 中，由于 Promise 要到下一刻才会决议，无法等待 0 刻。现在 Promise 会被即时刷新，因此可以等待 0 刻并在当前刻执行。
 
-### Additional API-level Changes
+### 其他 API 层面变更
+除了脚本加载与 Promise 决议的底层改动外，多个 API 也发生了变化。查看变更的最佳方式，是在项目中使用 `2.0.0-beta` 版 TypeScript 类型定义（例如执行 `npm i @minecraft/server@2.0.0-beta`），并在代码编辑器中观察变化。
 
-In addition to the infrastructural changes to script load and promise resolution behavior, several APIs have also changed. The best way to see what has changed is to try your code with a `2.0.0-beta` TypeScript definition (e.g., run `npm i @minecraft/server@2.0.0-beta`), and see what might have changed in your code editor of choice.
-
-- `Entity`:
-  - `applyKnockback` method now takes a `VectorXZ` parameter for the knockback horizontal force (which includes the strength/magnitude), as well as a vertical strength parameter, in 2.0.0. To convert from V1, you should normalize your previous direction vector and multiply it by the old horizontal strength value. Vertical strength is the same as before.
-
-- `Dimension`:
-  - Removed `runCommandAsync` as most commands did not actually run asynchronously. If you are looking to run a function asynchronously, please investigate using Jobs via `System.runJob`.
-
-- `Entity Components`:
-  - `getComponents`, `getComponent` and `hasComponent` now throw if the Entity is invalid
-  - `EntityComponent.getEntity` method throws if the underlying entity is invalid (instead of return undefined previously).
-  - `EntityInventoryComponent.containerproperty` throws if the underlying entity is invalid (instead of return undefined previously).
-
-- `isValid` methods on various classes have been changed to read only properties
-
+- `Entity`：
+  - `applyKnockback` 方法在 2.0.0 中现在接收一个 `VectorXZ` 参数作为击退水平力（包含强度/大小），以及一个垂直强度参数。从 v1 迁移时，你需要将旧方向向量标准化，并乘以旧水平强度值。垂直强度与之前一致。
+- `Dimension`：
+  - 移除了 `runCommandAsync`，因为大多数命令实际上并非异步执行。如果你需要异步运行函数，可以研究通过 `System.runJob` 使用任务系统。
+- `Entity Components`：
+  - 如果实体无效，`getComponents`、`getComponent`、`hasComponent` 现在会抛出错误
+  - 如果底层实体无效，`EntityComponent.getEntity` 会抛出错误（旧版返回 undefined）
+  - 如果底层实体无效，`EntityInventoryComponent.container` 属性会抛出错误（旧版返回 undefined）
+- 各类的 `isValid` 方法已改为**只读属性**
 - `EffectType`
-  - getName method now always returns the minecraft: namespace prefix along with the name
-
+  - getName 方法现在会始终返回带 `minecraft:` 命名空间前缀的名称
 - `Effect`
-  - typeId property now always returns the minecraft: namespace prefix along with the name
-  
-- `minecraft:air` item has been removed (it is still a valid block, however)
+  - typeId 属性现在会始终返回带 `minecraft:` 命名空间前缀的名称
+- `minecraft:air` 物品已被移除（但它仍然是合法方块）
 
-### Custom Components V2
+### 自定义组件 v2
+「自定义组件 v2」是一项新的功能，启用后：
 
-"Custom components V2" is a new experiment which must be enabled along with the "Beta APIs" experiment to use the new features for custom components. With the experiment enabled:
+- `minecraft:custom_components`被废弃，改用扁平化自定义组件
+- 自定义组件现在支持参数
 
-- `minecraft:custom_components` is deprecated in favor of flattened custom components
-- Custom components now support parameters
-
-#### Flattening
-
-In the previous version of custom components, components had to be listed inside the `minecraft:custom_components` component. This is no longer required and the `minecraft:custom_components` component is deprecated. Instead, you can write your custom components similar to any other Minecraft component. For example:
+#### 扁平化
+在旧版自定义组件中，组件必须写在 `minecraft:custom_components` 内部。现在不再需要这一层，`minecraft:custom_components` 已被废弃。你可以像编写其他原生组件一样直接书写自定义组件。例如：
 
 ```json
 {
@@ -110,9 +107,8 @@ In the previous version of custom components, components had to be listed inside
 }
 ```
 
-#### Parameters
-
-Along with flattening a custom component in JSON, you also can provide parameters to the component. The script bindings for custom components have been upgraded to support a second parameter, `CustomComponentParameters`, which grants access to the JSON parameter list for your component. The following example shows how to use custom component parameters in script:
+#### 参数
+除了在 JSON 中扁平化书写组件外，你还可以为组件传入参数。自定义组件的脚本绑定已升级，支持第二个参数 `CustomComponentParameters`，可读取组件的 JSON 参数列表。下面示例展示如何在脚本中使用自定义组件参数：
 
 ```json
 {
@@ -138,7 +134,7 @@ type SomeComponentParams = {
 
 system.beforeEvents.startup.subscribe(init => {
     init.blockComponentRegistry.registerCustomComponent('some_component:name', {
-        onStepOn: (e : BlockComponentStepOnEvent, p : CustomComponentParameters) : {
+        onStepOn: (e : BlockComponentStepOnEvent, p : CustomComponentParameters) => {
             let params = p.params as SomeComponentParams;
             ...
         }
@@ -146,34 +142,31 @@ system.beforeEvents.startup.subscribe(init => {
 });
 ```
 
-## Upgrading to Scripting V2.0.0
+## 升级到脚本 2.X
+#### 启动事件
+`world.afterEvents.worldInitialize` 应改为 `world.afterEvents.worldLoad`，无需其他改动。该事件在脚本 2.X 中已重命名。
 
-#### Startup Events
+`world.beforeEvents.worldInitialize` 应改为 `system.beforeEvents.startup`。`worldInitialize`前事件已被移除，由全新的`startup`事件替代。
 
-Usages of `world.afterEvents.worldInitialize` should change to `world.afterEvents.worldLoad` without additional changes. This event was renamed with v2.0.0 of scripting.
+新的 `startup` 事件会在**早期执行阶段**运行。这意味着原本能在`worldInitialize`中运行的部分代码，在`startup`中将不再可用。诸如获取玩家、访问世界实体与方块等逻辑，应移至`world.afterEvents.worldLoad`事件中。
 
-Usage of `world.beforeEvents.worldInitialize` should change to `system.beforeEvents.startup`. The `worldInitialize` before event was removed in favor of the new `startup` event. However, the new `startup` event is also run with early execution enabled. This means that some code previously allowed in `worldInitialize` will no longer work in `startup`. Things like getting players, accessing actors and blocks in the world, should be moved to the `world.afterEvents.worldLoad` event.
+#### `world` 对象
+早期执行带来的最大变化是：**在脚本环境的早期执行阶段调用大部分世界 API 都会报错**。订阅事件仍然可用，因为它不访问世界状态；但任何与世界状态、实体、方块、玩家交互的操作，都会被限制，直到第一刻开始。
 
-#### The `world` Object
+#### 脚本启动流程
+为保持向后兼容，脚本 v1.x.x 的启动时机与能力未做修改。v1.x.x 不使用早期执行，运行时机与现在完全一致。带脚本支持的服务器整体加载流程如下：
 
-The biggest change with early execution is that most of the `world` object will cause an error if called in early execution phase of the script environment. Subscribing to events still works as it does not access the world state, but anything interacting with world state, entities, blocks, players, will be restricted until the first tick takes place.
+- v2 脚本加载并以**早期执行模式**运行
+- v2 脚本的 Promise 在早期执行阶段决议
+- v2 脚本在早期执行阶段收到 `system.beforeEvents.startup` 事件
+- 等待世界加载完成、游戏启动……
+- v1 脚本加载并运行
+- v1 脚本收到 `world.beforeEvents.worldInitialize` 事件
+- 第一游戏刻开始……
+- 刻末尾，所有脚本收到 `world.afterEvents.worldLoad` 事件（v1 中仍叫 `worldInitialize`）
 
-#### Scripting Startup Flow
-
-For backwards compatibility, scripting V1.x.x startup timing and capabilities has not been modified. Scripting v1.x.x does not use early execution and will be run at the same time as it is today. The general flow for loading the server with scripting:
-
-- V2 scripts are loaded and run with early execution
-- V2 scripts promises are resolved with early execution
-- V2 scripts receive the `system.beforeEvents.startup` event in early execution
-- Wait for the world to finish loading and the game to start ...
-- V1 scripts are loaded and run
-- V1 scripts receive the `world.beforeEvents.worldInitialize` event
-- First game tick takes place ...
-- At the end of the tick, all scripts receive the `world.afterEvents.worldLoad` event (named `worldInitialize` for V1)
-
-#### What APIs are available in early execution?
-
-The following are the initial APIs available in early execution mode for scripting v2.0.0-beta:
+#### 早期执行阶段可用哪些 API？
+以下是脚本 v2.0.0-beta 早期执行模式下初始可用的 API：
 
 - `world.beforeEvents.*.subscribe`
 - `world.beforeEvents.*.unsubscribe`
@@ -193,10 +186,10 @@ The following are the initial APIs available in early execution mode for scripti
 - `BlockComponentRegistry.registerCustomComponent`
 - `ItemComponentRegistry.registerCustomComponent`
 
-#### What do I do with code that is in the root context of my scripts that are not early executable?
+#### 脚本根上下文里无法在早期执行的代码该怎么办？
 
-If you have code using an API that is being run in the root context of a script file, it will need to be deferred to run either during or after the `world.afterEvents.worldLoad` event. There are a number of ways to organize your code to do so. Usage of classes or functions can assist with organizing startup of various systems that can be called within the event callback. Lazy getters can be made to call the API and cache the result only after the lazy getter is called. In many cases, you can simply wrap your "root context" scripts in a `world.afterEvents.worldLoad` call.
+如果你的脚本根上下文中有调用了早期不可用 API 的代码，需要将其延迟到 `world.afterEvents.worldLoad` 事件期间或之后执行。
 
-## Summary
+有多种组织代码的方式可以实现：使用类或函数可以帮助你封装各个系统的启动逻辑，并在事件回调中调用；也可以编写惰性 getter，只在调用时才访问 API 并缓存结果。
 
-That's it! Stay tuned for more updates to the 2.0.0-beta APIs; in a few more places, over the coming weeks, we will change the signature of some methods and properties. As always, we appreciate your feedback and bugs while 2.0.0 is in beta. You can open those bugs at [bugs.mojang.com](https://bugs.mojang.com/projects/MCPE/summary).
+在大多数情况下，你只需要把「根上下文代码」包裹在 `world.afterEvents.worldLoad` 中即可。

@@ -225,6 +225,27 @@ export const sidebar: DefaultTheme.Config["sidebar"] = {
       ],
     },
     {
+      text: "世界生成",
+      collapsed: false,
+      items: [
+        {
+          text: "拼图结构",
+          link: "/refs/worldgen/jigsaw-structures",
+        },
+        {
+          text: "拼图结构处理器",
+          link: "/refs/worldgen/jigsaw-processors",
+        },{
+          text: "拼图结构结构集",
+          link: "/refs/worldgen/jigsaw-structure-sets",
+        },
+        {
+          text: "拼图模板池",
+          link: "/refs/worldgen/jigsaw-template-pools"
+        }
+      ],
+    },
+    {
       text: "实体",
       collapsed: false,
       items: [
