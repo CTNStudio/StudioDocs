@@ -44,7 +44,7 @@ Mimecraft 基岩版开发的相关资料虽然繁多，但缺少系统梳理这�
 - [Klpbbs@782 的附加包教程](https://klpbbs.com/thread-38077-1-1.html)
 - [Klpbbs@Cat_Anchor 的附加包教程](https://klpbbs.com/thread-80923-1-1.html)
 - [面向附加包开发新人的一些建议](https://klpbbs.com/thread-155067-1-1.html)
-- [Minecraft 开发者建议使用的网站 ](https://klpbbs.com/thread-34868-1-1.html)
+- [Minecraft 开发者建议使用的网站](https://klpbbs.com/thread-34868-1-1.html)
 - [基岩版附加包开发教程目录](https://klpbbs.com/thread-142779-1-1.html)
 
 ### 参考类

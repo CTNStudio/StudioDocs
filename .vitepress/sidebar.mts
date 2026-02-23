@@ -169,16 +169,24 @@ export const sidebar: DefaultTheme.Config["sidebar"] = {
       ],
     },
   ],
-  docs: [
-    {
-      text: "概述",
-      link: "/docs",
-    },
-  ],
   refs: [
     {
       text: "概述",
       link: "/refs",
+    },
+    {
+      text: "战利品表",
+      collapsed: false,
+      items: [
+        {
+          text: "函数",
+          link: "/refs/loot/functions",
+        },
+        {
+          text: "条件",
+          link: "/refs/loot/conditions",
+        },
+      ],
     },
     {
       text: "客户端群系",
