@@ -9,84 +9,162 @@ export const sidebar: DefaultTheme.Config["sidebar"] = {
   ],
   tutorials: [
     {
-      text: "概述",
-      link: "/tutorials",
-    },
-    {
-      text: "入门教程",
+      text: "第一部分·附加包入门",
       collapsed: false,
       items: [
         {
-          text: "附加包概述",
-          link: "/tutorials/start",
+          text: "启程之前",
+          link: "/tutorials/beginning/README",
+          items: [
+            { text: "基础知识", link: "/tutorials/beginning/intro" },
+            { text: "认识 JSON", link: "/tutorials/beginning/json" },
+            {
+              text: "工具与资源",
+              link: "/tutorials/beginning/tools-and-resources",
+            },
+          ],
         },
         {
-          text: "了解JSON",
-          link: "/tutorials/start/json",
-        },
-        {
-          text: "第一个附加包",
-          link: "/tutorials/start/first-addon",
-        },
-        {
-          text: "本地化",
-          link: "/tutorials/start/localization",
-        },
-        {
-          text: "第一个物品",
-          link: "/tutorials/start/first-item",
-        },
-        {
-          text: "第一个方块",
-          link: "/tutorials/start/first-block",
-        },
-        {
-          text: "第一个实体",
-          link: "/tutorials/start/first-entity",
-        },
-        {
-          text: "生成规则",
-          link: "/tutorials/start/spawn-rule",
-        },
-        {
-          text: "配方与战利品表",
-          link: "/tutorials/start/recipe-and-loot",
+          text: "于此开始",
+          link: "/tutorials/first-addon/README",
+          items: [
+            { text: "创建项目", link: "/tutorials/first-addon/start" },
+            { text: "本地化和国际化", link: "/tutorials/first-addon/I18n" },
+            { text: "第一个物品", link: "/tutorials/first-addon/item" },
+            { text: "第一个方块", link: "/tutorials/first-addon/block" },
+            { text: "实体导论", link: "/tutorials/first-addon/entity" },
+            { text: "生成规则", link: "/tutorials/first-addon/spawn-rules" },
+            {
+              text: "配方和战利品表",
+              link: "/tutorials/first-addon/loot-and-recipes",
+            },
+          ],
         },
       ],
     },
     {
-      text: "脚本API",
+      text: "第二部分·数据驱动概论",
       collapsed: false,
       items: [
         {
-          text: "概述",
-          link: "/tutorials/script",
+          text: "物品进阶",
+          link: "/tutorials/item/README",
+          items: [
+            { text: "物品标签", link: "/tutorials/item/tags" },
+            { text: "自定义食品", link: "/tutorials/item/food" },
+            { text: "自定义近战武器", link: "/tutorials/item/weapon" },
+            { text: "自定义工具", link: "/tutorials/item/tool" },
+            { text: "自定义盔甲", link: "/tutorials/item/armor" },
+            { text: "自定义陶片", link: "/tutorials/item/pottery-sherd" },
+            { text: "自定义物品分组", link: "/tutorials/item/item-catalog" },
+            { text: "自定义投掷物", link: "/tutorials/item/projectile" },
+          ],
         },
         {
-          text: "第一个脚本项目",
-          link: "/tutorials/script/start",
+          text: "方块进阶",
+          link: "/tutorials/block/README",
+          items: [
+            { text: "方块标签", link: "/tutorials/block/tag" },
+            { text: "自定义方块物品", link: "/tutorials/block/block-item" },
+            { text: "自定义方块模型", link: "/tutorials/block/model" },
+          ],
         },
         {
-          text: "事件订阅",
-          link: "/tutorials/script/event",
+          text: "配方进阶",
+          link: "/tutorials/recipe/README",
+          items: [
+            { text: "配方类型", link: "/tutorials/recipe/type" },
+            { text: "配方解锁", link: "/tutorials/recipe/unlock" },
+          ],
         },
         {
-          text: "使用TypeScript与自动补全",
-          link: "/tutorials/script/ts",
+          text: "战利品表进阶",
+          link: "/tutorials/loot/README",
+          items: [
+            { text: "战利品表条件", link: "/tutorials/loot/condition" },
+            { text: "战利品表函数", link: "/tutorials/loot/function" },
+          ],
+        },
+        {
+          text: "地物",
+          link: "/tutorials/feature/README",
+          items: [
+            { text: "自定义矿石", link: "/tutorials/feature/ore" },
+            { text: "简单结构", link: "/tutorials/feature/structure" },
+          ],
+        },
+        { text: "拼图结构", link: "/tutorials/jigsaw/README" },
+        { text: "生物群系", link: "/tutorials/biome/README" },
+        {
+          text: "本地化与国际化进阶",
+          link: "/tutorials/i18n/README",
+          items: [
+            { text: "自定义工具提示", link: "/tutorials/i18n/tooltip" },
+            { text: "自定义语言", link: "/tutorials/i18n/language" },
+          ],
         },
       ],
     },
     {
-      text: "语言和本地化",
+      text: "第三部分·脚本 API",
       collapsed: false,
       items: [
         {
-          text: "多行名称的物品与方块",
-          link: "/tutorials/lang/multiline-name",
+          text: "JavaScript 基础",
+          link: "/tutorials/scripting/js-intro/README",
+          items: [
+            { text: "基础语法", link: "/tutorials/scripting/js-intro/basic" },
+            {
+              text: "数据类型",
+              link: "/tutorials/scripting/js-intro/data-type",
+            },
+            { text: "函数", link: "/tutorials/scripting/js-intro/function" },
+            { text: "数组", link: "/tutorials/scripting/js-intro/array" },
+            { text: "对象", link: "/tutorials/scripting/js-intro/object" },
+            { text: "模块", link: "/tutorials/scripting/js-intro/module" },
+          ],
         },
         {
-          text: "添加语言",
-          link: "/tutorials/lang/new-language",
+          text: "脚本导论",
+          link: "/tutorials/scripting/README",
+          items: [
+            { text: "创建脚本项目", link: "/tutorials/scripting/start" },
+            { text: "事件监听", link: "/tutorials/scripting/event" },
+            {
+              text: "使用 TypeScript 和自动补全",
+              link: "/tutorials/scripting/typescript",
+            },
+            { text: "故障排除", link: "/tutorials/scripting/trouble-shooting" },
+          ],
+        },
+        {
+          text: "脚本进阶",
+          link: "/tutorials/scripting/module/README",
+          items: [
+            { text: "World 类", link: "/tutorials/scripting/module/world" },
+            { text: "Entity 类", link: "/tutorials/scripting/module/entity" },
+            { text: "Player 类", link: "/tutorials/scripting/module/player" },
+            {
+              text: "ItemStack 类",
+              link: "/tutorials/scripting/module/item-stack",
+            },
+            { text: "Block 类", link: "/tutorials/scripting/module/block" },
+          ],
+        },
+        { text: "脚本 UI", link: "/tutorials/scripting/ui/README" },
+        {
+          text: "脚本 V2",
+          link: "/tutorials/scripting/v2/README",
+          items: [
+            {
+              text: "自定义组件",
+              link: "/tutorials/scripting/v2/custom-component",
+            },
+            {
+              text: "自定义命令",
+              link: "/tutorials/scripting/v2/custom-command",
+            },
+          ],
         },
       ],
     },
