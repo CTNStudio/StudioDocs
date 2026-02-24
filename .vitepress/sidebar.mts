@@ -175,8 +175,47 @@ export const sidebar: DefaultTheme.Config["sidebar"] = {
       link: "/refs",
     },
     {
+      text: "配方",
+      collapsed: true,
+      items: [
+        {
+          text: "配方解锁",
+          link: "/refs/recipe/unlock",
+        },
+        {
+          text: "配方类型",
+          items: [
+            {
+              text: "酿造混合配方",
+              link: "/refs/recipe/types/brewing-mix",
+            },
+            {
+              text: "熔炼配方",
+              link: "/refs/recipe/types/furnace",
+            },
+            {
+              text: "有序配方",
+              link: "/refs/recipe/types/shaped",
+            },
+            {
+              text: "无序配方",
+              link: "/refs/recipe/types/shapeless",
+            },
+            {
+              text: "锻造转换配方",
+              link: "/refs/recipe/types/smithing-transform",
+            },
+            {
+              text: "锻造纹饰配方",
+              link: "/refs/recipe/types/smithing-trim",
+            },
+          ],
+        },
+      ],
+    },
+    {
       text: "战利品表",
-      collapsed: false,
+      collapsed: true,
       items: [
         {
           text: "函数",
@@ -190,7 +229,7 @@ export const sidebar: DefaultTheme.Config["sidebar"] = {
     },
     {
       text: "客户端群系",
-      collapsed: false,
+      collapsed: true,
       items: [
         {
           text: "概述",
@@ -226,7 +265,7 @@ export const sidebar: DefaultTheme.Config["sidebar"] = {
     },
     {
       text: "世界生成",
-      collapsed: false,
+      collapsed: true,
       items: [
         {
           text: "拼图结构",
@@ -235,14 +274,15 @@ export const sidebar: DefaultTheme.Config["sidebar"] = {
         {
           text: "拼图结构处理器",
           link: "/refs/worldgen/jigsaw-processors",
-        },{
+        },
+        {
           text: "拼图结构结构集",
           link: "/refs/worldgen/jigsaw-structure-sets",
         },
         {
           text: "拼图模板池",
-          link: "/refs/worldgen/jigsaw-template-pools"
-        }
+          link: "/refs/worldgen/jigsaw-template-pools",
+        },
       ],
     },
     {

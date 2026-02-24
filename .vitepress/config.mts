@@ -4,6 +4,15 @@ import { sidebar } from "./sidebar.mts";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
+  head: [
+     [
+      'link',
+      { rel: 'preconnect', href: 'https://fontsapi.zeoseven.com/69/main/result.css' }
+    ],[
+      'link',
+      { rel: 'preconnect', href: 'https://fontsapi.zeoseven.com/448/main/result.css' }
+    ],
+  ],
   srcDir: "docs",
   lang: "zh-CN",
 
@@ -25,5 +34,10 @@ export default defineConfig({
     nav: nav,
     sidebar: sidebar,
     socialLinks: [{ icon: "github", link: "https://github.com/CTNStudio" }],
+    notFound: {
+      title: "页面未找到",
+      quote: "你来到了没有知识的荒原…",
+      linkText: "返回首页",
+    }
   },
 });
