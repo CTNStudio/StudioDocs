@@ -254,6 +254,10 @@ export const sidebar: DefaultTheme.Config["sidebar"] = {
           link: "/refs/entity",
         },
         {
+          text: "伤害来源",
+          link: "/refs/damage-source",
+        },
+        {
           text: "组件",
           collapsed: false,
           items: [
